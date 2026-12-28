@@ -88,6 +88,7 @@ func Parse(r io.Reader) ([]*Metric, error) {
 	lns := strings.Split(string(b), "\n")
 
 	for i, ln := range lns {
+		ln = strings.TrimSuffix(ln, "\r")
 		if ln == "" || isCommentLine(ln) {
 			continue
 		}
