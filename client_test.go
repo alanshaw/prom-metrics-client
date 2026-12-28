@@ -26,6 +26,21 @@ func TestIsHelpLine(t *testing.T) {
 	}
 }
 
+func TestParseCRLF(t *testing.T) {
+	input := "# HELP requests Total requests\r\n# TYPE requests counter\r\n\r\nrequests 3.5\r\nrequests 4 123\r\n"
+	ms, err := Parse(bytes.NewBufferString(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := findMetric(t, ms, "requests")
+	if m.Description != "Total requests" || m.Type != CounterType {
+		t.Fatalf("unexpected metadata: %q, %q", m.Description, m.Type)
+	}
+	if len(m.Samples) != 2 || m.Samples[0].Value != 3.5 || m.Samples[1].Timestamp != 123 {
+		t.Fatalf("unexpected samples: %+v", m.Samples)
+	}
+}
+
 func TestParseMemstatsTxt(t *testing.T) {
 	content, err := ioutil.ReadFile("testdata/memstats.txt")
 	if err != nil {
